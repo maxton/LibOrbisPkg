@@ -85,7 +85,14 @@ namespace LibOrbisPkg.PFS
         using (var ds = new DeflateStream(bufStream, CompressionMode.Decompress))
         {
           Array.Clear(output, 0, hdr.BlockSz);
-          ds.ReadAtLeast(output.AsSpan(0, hdr.BlockSz), hdr.BlockSz, false);
+          int total = 0;
+          while (total < hdr.BlockSz)
+          {
+            int n = ds.Read(output, total, hdr.BlockSz - total);
+            if (n <= 0)
+              break;
+            total += n;
+          }
         }
       }
     }
