@@ -84,7 +84,15 @@ namespace LibOrbisPkg.PFS
         using (var bufStream = new MemoryStream(sectorBuf))
         using (var ds = new DeflateStream(bufStream, CompressionMode.Decompress))
         {
-          ds.Read(output, 0, hdr.BlockSz);
+          Array.Clear(output, 0, hdr.BlockSz);
+          int total = 0;
+          while (total < hdr.BlockSz)
+          {
+            int n = ds.Read(output, total, hdr.BlockSz - total);
+            if (n <= 0)
+              break;
+            total += n;
+          }
         }
       }
     }
